@@ -29,6 +29,17 @@ public class Patient extends Person {
         return visit;
     }
 
+    public void addVisit(Visit newVisit) {
+        if (visit == null) {
+            visit = newVisit;
+        } else {
+            Visit current = visit;
+            while (current.getNext() != null) {
+                current = current.getNext();
+            }
+            current.setNext(newVisit);
+        }
+    }
     /**
      * Setter method to update the patient's visit.
      * @param visit The new visit to set.

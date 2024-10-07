@@ -4,6 +4,7 @@ import main.Profile;
 import main.Specialty;
 import util.Location;
 
+
 public class Doctor extends Provider {
     private Specialty specialty; // Encapsulates the rate per visit based on specialty
     private String npi; // National Provider Identification unique to the doctor
