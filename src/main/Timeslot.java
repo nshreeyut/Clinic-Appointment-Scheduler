@@ -1,7 +1,7 @@
 package main;
-
 import util.Date;
-public class Timeslot {
+
+public class Timeslot implements Comparable<Timeslot> {
     private Date date; // Date of the timeslot
     private int time; // Time of the timeslot
 
@@ -75,5 +75,12 @@ public class Timeslot {
 
         Timeslot other = (Timeslot) obj;
         return this.date.equals(other.date) && this.time == other.time;
+    }
+    @Override
+    public int compareTo(Timeslot other) {
+        if (this.date.compareTo(other.date) == 0) {
+            return Integer.compare(this.time, other.time);
+        }
+        return this.date.compareTo(other.date);
     }
 }
