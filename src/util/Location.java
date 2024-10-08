@@ -1,4 +1,6 @@
-/** clinic.Location Enum Class
+package util;
+ 
+ /** clinic.Location Enum Class
  * @author Shreeyut
  * @author Andy
  */

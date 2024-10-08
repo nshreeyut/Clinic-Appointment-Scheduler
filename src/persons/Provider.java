@@ -12,7 +12,6 @@ import util.Location;
  */
 public abstract class Provider extends Person {
     private Location location;    // Practice location of the provider
-    private Specialty specialty;  // Specialty of the provider
 
     /**
      * Constructor to initialize the provider with a profile, location, and specialty.
@@ -20,10 +19,9 @@ public abstract class Provider extends Person {
      * @param location The location of the provider's practice.
      * @param specialty The specialty of the provider.
      */
-    public Provider(Profile profile, Location location, Specialty specialty) {
+    public Provider(Profile profile, Location location) {
         super(profile); // Call the constructor of the Person class
         this.location = location;
-        this.specialty = specialty;
     }
 
     /**
@@ -33,15 +31,6 @@ public abstract class Provider extends Person {
     public Location getLocation() {
         return location;
     }
-
-    /**
-     * Getter method to retrieve the provider's specialty.
-     * @return specialty The specialty of the provider.
-     */
-    public Specialty getSpecialty() {
-        return specialty;
-    }
-
     /**
      * Abstract method that must be implemented by subclasses to return the provider’s charging rate per visit.
      * @return int The rate charged by the provider per visit.
@@ -53,7 +42,7 @@ public abstract class Provider extends Person {
      * @return String The name of the provider.
      */
     public String getName() {
-        return profile.getFirstName() + " " + profile.getLastName(); // Assuming Profile has first and last names
+        return profile.getFname() + " " + profile.getLname(); // Assuming Profile has first and last names
     }
 
     /**
@@ -62,7 +51,7 @@ public abstract class Provider extends Person {
      */
     @Override
     public String toString() {
-        return String.format("%s, %s, %s", getName(), location.getCity(), specialty);
+        return String.format("%s, %s, %s", getName(), location.getCity());
     }
 
     /**
@@ -77,7 +66,6 @@ public abstract class Provider extends Person {
         if (!super.equals(obj)) return false;
 
         Provider other = (Provider) obj;
-        return this.location.equals(other.location) &&
-                this.specialty.equals(other.specialty);
+        return this.location.equals(other.location);
     }
 }
