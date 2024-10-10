@@ -2,6 +2,7 @@ package main;
 
 import persons.Person;
 import util.Date;
+import main.Timeslot;
 
 /** main.Appointment Class
  * @author Shreeyut

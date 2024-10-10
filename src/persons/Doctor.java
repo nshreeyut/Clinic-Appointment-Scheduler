@@ -4,7 +4,6 @@ import main.Profile;
 import main.Specialty;
 import util.Location;
 
-
 public class Doctor extends Provider {
     private Specialty specialty; // Encapsulates the rate per visit based on specialty
     private String npi; // National Provider Identification unique to the doctor
@@ -76,7 +75,7 @@ public class Doctor extends Provider {
      */
     @Override
     public String toString() {
-        return String.format("%s, %s, %s, NPI: %s", profile.toString(), location.getCity(), specialty.toString(), npi);
+        return String.format("%s, %s, %s, NPI: %s", profile.toString(), getLocation().getCity(), specialty.toString(), npi);
     }
 
     /**
@@ -91,7 +90,7 @@ public class Doctor extends Provider {
         if (obj == null || getClass() != obj.getClass()) return false;
         Doctor doctor = (Doctor) obj;
         return profile.equals(doctor.profile) &&
-                location.equals(doctor.location) &&
+                getLocation().equals(doctor.getLocation()) &&
                 specialty.equals(doctor.specialty) &&
                 npi.equals(doctor.npi);
     }

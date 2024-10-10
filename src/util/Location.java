@@ -1,8 +1,10 @@
+package util;
+
 /** clinic.Location Enum Class
  * @author Shreeyut
  * @author Andy
  */
-package util;
+
 public enum Location {
     BRIDGEWATER("Somerset", "08807"),
     EDISON("Middlesex", "08817"),

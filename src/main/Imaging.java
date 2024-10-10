@@ -3,6 +3,7 @@ import persons.Patient;
 import persons.Technician;
 import util.Date;
 
+
 public class Imaging extends Appointment {
     private Radiology room; // X-ray, Ultrasound, CAT Scan
 
