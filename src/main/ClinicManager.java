@@ -18,9 +18,48 @@ public class ClinicManager {
         Appointments = new List<>();
         Providers = new List<>();
 
+
     }
     public void run(){
-        File a = new File("src/providers.txt");
+        File a = new File("providers.txt");
+        System.out.println("Scheduler is running.");
+        Scanner scanner = new Scanner(System.in);
+        while(true){
+            String commandLine = scanner.nextLine().trim();
+            if(commandLine.isEmpty()){
+                System.out.println("Invalid command!");
+                continue;
+            }
+            StringTrokenizer tokenizer = new StringTokenizer(commandLine, ",");
+            String command = tokenizer.nextToken();
+            switch(command){
+
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     }
     private void loadProviders(String filename){
         try{
