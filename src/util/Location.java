@@ -1,6 +1,6 @@
 package util;
 
-/** clinic.Location Enum Class
+/** Location Enum Class
  * @author Shreeyut
  * @author Andy
  */
@@ -17,7 +17,7 @@ public enum Location {
     private final String zip;
 
     /**
-     * Constructor for clinic.Location Enum with Country and ZIP
+     * Constructor for Location Enum with Country and ZIP
      * @param county County
      * @param zip ZIP
      */
