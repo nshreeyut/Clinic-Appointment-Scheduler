@@ -18,9 +18,21 @@ public class Technician extends Provider {
         return ratePerVisit; // Return the technician's rate per visit
     }
 
-    // Override toString to return Technician information
+
+    // Override toString to return Technician information in the required format
     @Override
     public String toString() {
-        return String.format("Technician: %s [%s]", profile.toString(), getLocation().toString());
+        return String.format("[%s, %s][rate: $%d.00]",
+                profile.toString(),
+                getLocation().getFullLocation(),
+                ratePerVisit);
+    }
+
+    public Profile getProfile() {
+        return profile;
+    }
+
+    public Location getLocation() {
+        return super.getLocation();
     }
 }

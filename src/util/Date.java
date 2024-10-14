@@ -131,24 +131,4 @@ public class Date implements Comparable<Date> {
         int dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK);
         return (dayOfWeek == Calendar.SATURDAY || dayOfWeek == Calendar.SUNDAY);
     }
-
-    /**
-     * TESTBED MAIN TO TEST ALL THE POSSIBLE DATE CASES.
-     * @param args argument that is passed in.
-     */
-    public static void main(String[] args) {
-        Date Date1 = new Date(2020, 2, 29); // Leap year, valid date
-        Date Date2 = new Date(2022, 12, 30); // End of the year, valid date
-        Date Date3 = new Date(2021, 2, 29); // Non-leap year, invalid date
-        Date Date4 = new Date(2023, 9, 31); // April has 30 days, invalid date
-        Date Date5 = new Date(2024, 0, 15); // Invalid month (0th month)
-        Date Date6 = new Date(2017, 7, 32);  // Invalid day (0th day)
-
-        System.out.println(Date1 + " is " + (Date1.isValid() ? "valid" : "invalid")); // Expected: valid
-        System.out.println(Date2 + " is " + (Date2.isValid() ? "valid" : "invalid")); // Expected: valid
-        System.out.println(Date3 + " is " + (Date3.isValid() ? "valid" : "invalid")); // Expected: invalid
-        System.out.println(Date4 + " is " + (Date4.isValid() ? "valid" : "invalid")); // Expected: invalid
-        System.out.println(Date5 + " is " + (Date5.isValid() ? "valid" : "invalid")); // Expected: invalid
-        System.out.println(Date6 + " is " + (Date6.isValid() ? "valid" : "invalid")); // Expected: invalid
-    }
 }

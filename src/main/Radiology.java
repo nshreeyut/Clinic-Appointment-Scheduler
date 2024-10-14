@@ -1,13 +1,13 @@
 package main;
 
-/** main.Radiology Enum to represent the types of radiology imaging services.
+/** Radiology Enum to represent the types of radiology imaging services.
  * @author Shreeyut
  * @author Andy
  */
 public enum Radiology {
-    CATSCAN("CAT Scan"),
-    ULTRASOUND("Ultrasound"),
-    XRAY("X-Ray");
+    CATSCAN("CATSCAN"),
+    ULTRASOUND("ULTRASOUND"),
+    XRAY("XRAY");
 
     private final String serviceName;
 

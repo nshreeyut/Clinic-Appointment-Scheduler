@@ -17,7 +17,6 @@ public abstract class Provider extends Person {
      * Constructor to initialize the provider with a profile, location, and specialty.
      * @param profile The profile of the provider.
      * @param location The location of the provider's practice.
-     * @param specialty The specialty of the provider.
      */
     public Provider(Profile profile, Location location) {
         super(profile); // Call the constructor of the Person class

@@ -1,88 +1,59 @@
 package main;
-import util.Date;
+
 public class Timeslot implements Comparable<Timeslot> {
+    private int hour;
+    private int minute;
 
-    private Date date; // Date of the timeslot
-    private int time; // Time of the timeslot
-
-    /**
-     * Constructor for a new Timeslot.
-     *
-     * @param date The date of the timeslot.
-     * @param time The time of the timeslot.
-     */
-    public Timeslot(Date date, int time) {
-        this.date = date;
-        this.time = time;
+    // Constructor
+    public Timeslot(int hour, int minute) {
+        this.hour = hour;
+        this.minute = minute;
     }
 
-    /**
-     * Getter for the date of the timeslot.
-     *
-     * @return The date of the timeslot.
-     */
-    public Date getDate() {
-        return date;
+    // Factory method to create Timeslot based on slot number with 30-minute increments starting at 9:00 AM
+    public static Timeslot fromSlotNumber(int slotNumber) {
+        if (slotNumber < 1 || slotNumber > 12) {
+            throw new IllegalArgumentException(slotNumber + " is not a valid time slot.");
+        }
+
+        int startHour = 9; // Start time at 9:00 AM
+        int totalMinutes = (slotNumber - 1) * 30;
+        int hour = startHour + (totalMinutes / 60);
+        int minute = totalMinutes % 60;
+
+        return new Timeslot(hour, minute);
     }
 
-    /**
-     * Setter for the date of the timeslot.
-     *
-     * @param date The new date for the timeslot.
-     */
-    public void setDate(Date date) {
-        this.date = date;
+    // Getter for the slot number based on increments from 9:00 AM in 30-minute intervals
+    public int getSlotNumber() {
+        int startHour = 9;
+        int totalMinutes = ((hour - startHour) * 60) + minute;
+        return (totalMinutes / 30) + 1;
     }
 
-    /**
-     * Getter for the time of the timeslot.
-     *
-     * @return The time of the timeslot.
-     */
-    public int getTime() {
-        return time;
-    }
-
-    /**
-     * Setter for the time of the timeslot.
-     *
-     * @param time The new time for the timeslot.
-     */
-    public void setTime(int time) {
-        this.time = time;
-    }
-
-    /**
-     * toString method to provide a string representation of the Timeslot.
-     *
-     * @return String representation of the timeslot, including date and time details.
-     */
+    // toString to represent time in 12-hour format with AM/PM
     @Override
     public String toString() {
-        return String.format("%s at %d", date.toString(), time);
+        int hour12 = (hour == 0 || hour == 12) ? 12 : (hour > 12 ? hour - 12 : hour);
+        String period = (hour < 12) ? "AM" : "PM";
+        return String.format("%d:%02d %s", hour12, minute, period);
     }
 
-    /**
-     * equals method to check if two timeslots are equal based on their date and time.
-     *
-     * @param obj The object to compare with.
-     * @return true if the timeslots' dates and times are equal, false otherwise.
-     */
+    // equals method to compare Timeslot objects based on hour and minute
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof Timeslot)) return false;
-
         Timeslot other = (Timeslot) obj;
-        return this.date.equals(other.date) && this.time == other.time;
+        return this.hour == other.hour && this.minute == other.minute;
     }
+
+    // compareTo method to sort Timeslot objects by hour, then minute
     @Override
     public int compareTo(Timeslot other) {
-        int dateComparison = this.date.compareTo(other.date);
-        if (dateComparison != 0) {
-            return dateComparison;
+        if (this.hour != other.hour) {
+            return Integer.compare(this.hour, other.hour);
         }
-        return Integer.compare(this.time, other.time);
+        return Integer.compare(this.minute, other.minute);
     }
-
 }

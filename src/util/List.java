@@ -111,4 +111,13 @@ public class List<E> implements Iterable<E> {
             return objects[currentIndex++];
         }
     }
+
+    // Clears all elements from the list
+    public void clear() {
+        for (int i = 0; i < size; i++) {
+            objects[i] = null; // Set each element to null
+        }
+        size = 0; // Reset the size to zero, effectively emptying the list
+    }
+
 }

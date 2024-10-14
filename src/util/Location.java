@@ -49,4 +49,9 @@ public enum Location {
     public String getZip() {
         return zip;
     }
+
+    public String getFullLocation() {
+        return String.format("%s, %s %s", getCity(), getCounty(), getZip());
+    }
+
 }

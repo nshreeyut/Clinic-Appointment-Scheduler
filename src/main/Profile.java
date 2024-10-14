@@ -1,7 +1,7 @@
 package main;
-// Importing the necessary libraries.
 import util.Date;
-/** clinic.Profile Class
+
+/** Profile Class
  * @author Shreeyut
  * @author Andy
  */
@@ -20,6 +20,11 @@ public class Profile implements Comparable<Profile> {
         this.fname = fname;
         this.lname = lname;
         this.dob = dob;
+    }
+
+    // Method to return the full name in "FirstName LastName" format
+    public String getFullName() {
+        return fname + " " + lname;
     }
 
     /**
@@ -87,21 +92,5 @@ public class Profile implements Comparable<Profile> {
             return firstNameComparison;
         }
         return this.dob.compareTo(other.dob);
-    }
-
-    /**
-     * Main testbed method to checks the validity of the profile.
-     * @param args
-     */
-    public static void main(String[] args) {
-        Profile p1 = new Profile("John", "Doe", new Date(1990, 1, 1));
-        Profile p2 = new Profile("Jane", "Doe", new Date(1992, 5, 15));
-        Profile p3 = new Profile("John", "Doe", new Date(1990, 1, 1));
-
-        System.out.println(p1.equals(p2)); // Expected: false
-        System.out.println(p1.equals(p3)); // Expected: true
-        System.out.println(p1.compareTo(p2)); // Expected: <0 (because "John" < "Jane")
-        System.out.println(p2.compareTo(p1)); // Expected: >0 (because "Jane" > "John")
-        System.out.println(p1.compareTo(p3)); // Expected: 0 (because they are the same)
     }
 }

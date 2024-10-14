@@ -2,7 +2,6 @@ package main;
 
 import persons.Person;
 import util.Date;
-import main.Timeslot;
 
 /** main.Appointment Class
  * @author Shreeyut
@@ -51,6 +50,11 @@ public class Appointment implements Comparable<Appointment> {
     public Person getPatient() {
         return patient;
     }
+
+    public Person setPatient() {
+        return patient;
+    }
+
 
     /**
      * Getter method to return the inheritance.Person details of the provider.

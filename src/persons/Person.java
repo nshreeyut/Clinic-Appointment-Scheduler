@@ -26,6 +26,12 @@ public class Person implements Comparable<Person> {
         return profile;
     }
 
+    // Method to get the full name of the person by delegating to Profile
+    public String getFullName() {
+        return profile.getFullName();
+    }
+
+
     /**
      * equals method to check if two persons are equal based on their profile.
      * @param obj The object to compare with.

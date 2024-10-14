@@ -32,30 +32,12 @@ public class Doctor extends Provider {
     }
 
     /**
-     * Setter for the doctor's specialty.
-     *
-     * @param specialty The new specialty for the doctor.
-     */
-    public void setSpecialty(Specialty specialty) {
-        this.specialty = specialty;
-    }
-
-    /**
      * Getter for the doctor's NPI (National Provider Identification).
      *
      * @return The NPI of the doctor.
      */
     public String getNpi() {
         return npi;
-    }
-
-    /**
-     * Setter for the doctor's NPI (National Provider Identification).
-     *
-     * @param npi The new NPI for the doctor.
-     */
-    public void setNpi(String npi) {
-        this.npi = npi;
     }
 
     /**
@@ -75,7 +57,11 @@ public class Doctor extends Provider {
      */
     @Override
     public String toString() {
-        return String.format("%s, %s, %s, NPI: %s", profile.toString(), getLocation().getCity(), specialty.toString(), npi);
+        return String.format("[%s, %s][%s, #%s]",
+                profile.toString(),
+                getLocation().getFullLocation(),
+                specialty.toString(),
+                npi);
     }
 
     /**
