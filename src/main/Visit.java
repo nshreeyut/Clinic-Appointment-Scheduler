@@ -29,6 +29,7 @@ public class Visit {
      * Return the next visit in the Linked list.
      * @return The next visit.
      */
+
     public Visit getNext() {
         return next;
     }

@@ -26,19 +26,6 @@ public class ClinicManager {
         displayProviders();
         System.out.println("Rotation list for the technicians.");
         displayRotationList();
-        printRotationList(rotationList);
-
-    }
-    private void printRotationList(List<Technician> rotationList) {
-        // Sort the list first, if needed
-
-        System.out.println("Rotation List of Technicians sorted by city, county, date of birth, and last name:");
-
-        for (Technician technician : rotationList) {
-            System.out.println(technician);
-        }
-
-        System.out.println("End of Rotation List.");
     }
 
     public void run() {
@@ -57,7 +44,6 @@ public class ClinicManager {
         scanner.close();
     }
 
-
     private void processCommand(String command) {
         StringTokenizer st = new StringTokenizer(command, ",");
         String cmdType = st.nextToken();
@@ -74,9 +60,7 @@ public class ClinicManager {
             if (appointments.isEmpty()) {
                 System.out.println("The schedule calendar is empty.");
             } else {
-                // Call the Sort class to sort based on the command type
                 Sort.appointment(appointments, cmdType.charAt(1));
-                // After sorting, print the appointments list (assuming a print method exists)
                 printAll();
             }
         } else if (cmdType.equals("PS")) {
@@ -112,6 +96,9 @@ public class ClinicManager {
                 return;
             }
             if (!isTimeslotAvailable(provider, appointmentDate, timeslot)) {
+                System.out.printf("%s is not available at slot %d%n",
+                        provider,
+                        timeslot.getSlotNumber());
                 return;
             }
             Person person = new Person(profile) {
@@ -131,64 +118,43 @@ public class ClinicManager {
 
     private void scheduleImagingAppointment(StringTokenizer st) {
         try {
-            // Parse appointment details
             Date appointmentDate = parseDate(st.nextToken(), true);
             Timeslot timeslot = parseTimeslot(st.nextToken());
-            String firstName = st.nextToken();
-            String lastName = st.nextToken();
-            Date dob = parseDate(st.nextToken(), false);
-            Profile profile = new Profile(firstName, lastName, dob);
+            if (timeslot == null) return;
+            Profile profile = new Profile(st.nextToken(), st.nextToken(), parseDate(st.nextToken(), false));
             String providerService = st.nextToken();
-
-            // Parse the requested radiology room type
             Radiology room;
             try {
                 room = Radiology.valueOf(providerService.toUpperCase());
             } catch (IllegalArgumentException e) {
                 System.out.println(providerService + " - imaging service not provided.");
-                return;
-            }
-
+                return;}
+            if (isDuplicateAppointment(profile, appointmentDate, timeslot)) return;
             Technician technician = null;
-            for (int i = 0; i < rotationList.size(); i++) {
-                Technician currentTech = rotationList.get(i);
-
-                // Check if the timeslot is available for the technician and the room is available at their location
+            int startIdx = technicianIndex;
+            do {
+                Technician currentTech = rotationList.get(technicianIndex);
                 if (isTimeslotAvailable(currentTech, appointmentDate, timeslot) &&
-                        Imaging.isRoomAvailable(appointmentDate, timeslot, currentTech, room, appointments)) {
+                        isRoomAvailableAtLocation(appointmentDate, timeslot, currentTech, room, appointments)) {
                     technician = currentTech;
-                    break;
-                }
-            }
-
-            if (technician == null || timeslot == null) {
-                System.out.println("No available technician or invalid timeslot.");
+                    technicianIndex = (technicianIndex + 1) % rotationList.size();
+                    break; }
+                technicianIndex = (technicianIndex + 1) % rotationList.size();
+            } while (technicianIndex != startIdx);
+            if (technician == null) {
+                System.out.printf("Cannot find an available technician at all locations for %s at slot %d.%n",
+                        providerService.toUpperCase(), timeslot.getSlotNumber());
                 return;
             }
-
-            // Check for duplicates
-            if (isDuplicateAppointment(profile, appointmentDate, timeslot)) {
-                return;
-            }
-
-            // Create a Patient and Imaging appointment
-            Patient patient = new Patient(profile, new Visit(null)); // Temporary Visit as a placeholder
+            Patient patient = new Patient(profile, new Visit(null));
             Imaging newImagingAppointment = new Imaging(appointmentDate, timeslot, patient, technician, room);
             appointments.add(newImagingAppointment);
-
-            // Print confirmation
-            System.out.printf("%s %s %s [%s] [%s] booked.\n",
-                    appointmentDate,
-                    timeslot,
-                    profile.getFullName() + " " + dob,
-                    technician,
-                    room.getServiceName());
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
-        }
+            System.out.printf("%s %s %s %s[%s] booked.\n", appointmentDate, timeslot,
+                    profile.getFullName() + " " + profile.getDob(), technician, room.getServiceName());
+        } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }
     }
 
-
+    private int technicianIndex = 0;
 
     private void cancelAppointment(StringTokenizer st) {
         try {
@@ -202,12 +168,6 @@ public class ClinicManager {
             System.out.println("Appointment for " + firstName + " " + lastName + " has been canceled.");
         } catch (Exception e) {
             System.out.println(e.getMessage());
-        }
-    }
-
-    public void printAll() {
-        for (Appointment appointment : appointments) {
-            System.out.println(appointment.toString());
         }
     }
 
@@ -234,7 +194,6 @@ public class ClinicManager {
         }
         System.out.println("** end of list **");
     }
-
     // WHAT THEY ARE EXPECTED TO BE PAID
     private void displayProviderPayment() {
         if(appointments.isEmpty()){
@@ -247,55 +206,6 @@ public class ClinicManager {
             System.out.println("** end of list **");
         }
     }
-
-    /**
-     * Helper method to check if the command input has exactly 6 comma-separated values.
-     * @param command The command input string to check.
-     * @return True if the input contains exactly 6 values, false otherwise.
-     */
-    private boolean hasSevenValues(String command) {
-        StringTokenizer st = new StringTokenizer(command, ",");
-        int tokenCount = st.countTokens();
-
-        if (tokenCount <= 6) {
-            System.out.println("Missing data tokens.");
-            return false;
-        } else if (tokenCount > 7) {
-            System.out.println("Too many data tokens.");
-            return false;
-        }
-        return true; // Passes only if exactly 7 tokens are present
-    }
-
-
-    private boolean isDuplicateAppointment(Profile profile, Date appointmentDate, Timeslot timeslot) {
-        for (Appointment appointment : appointments) {
-            if (appointment.getDate().equals(appointmentDate) &&
-                    appointment.getTimeslot().equals(timeslot) &&
-                    appointment.getPatient().getProfile().equals(profile)) {
-                System.out.printf("%s %s has an existing appointment at the same time slot.%n",
-                        profile.getFullName(),
-                        profile.getDob());
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean isTimeslotAvailable(Provider provider, Date appointmentDate, Timeslot timeslot) {
-        for (Appointment appointment : appointments) {
-            if (appointment.getDate().equals(appointmentDate) &&
-                    appointment.getTimeslot().equals(timeslot) &&
-                    appointment.getProvider().equals(provider)) {
-                System.out.printf("%s is not available at slot %d%n",
-                        provider,
-                        timeslot.getSlotNumber());
-                return false;
-            }
-        }
-        return true;
-    }
-
 
     private void displayBillingStatements() {
         if (appointments.isEmpty()) {
@@ -320,14 +230,83 @@ public class ClinicManager {
         clearAppointmentCalendar();
     }
 
+
+    public void printAll() {
+        for (Appointment appointment : appointments) {
+            System.out.println(appointment.toString());
+        }
+    }
+
+    /**
+     * Helper method to check if the command input has exactly 7 comma-separated values.
+     * @param command The command input string to check.
+     * @return True if the input contains exactly 7 values, false otherwise.
+     */
+    private boolean hasSevenValues(String command) {
+        StringTokenizer st = new StringTokenizer(command, ",");
+        int tokenCount = st.countTokens();
+
+        if (tokenCount <= 6) {
+            System.out.println("Missing data tokens.");
+            return false;
+        } else if (tokenCount > 7) {
+            System.out.println("Too many data tokens.");
+            return false;
+        }
+        return true; // Passes only if exactly 7 tokens are present
+    }
+
+    private boolean isDuplicateAppointment(Profile profile, Date appointmentDate, Timeslot timeslot) {
+        for (Appointment appointment : appointments) {
+            if (appointment.getDate().equals(appointmentDate) &&
+                    appointment.getTimeslot().equals(timeslot) &&
+                    appointment.getPatient().getProfile().equals(profile)) {
+                System.out.printf("%s %s has an existing appointment at the same time slot.%n",
+                        profile.getFullName(),
+                        profile.getDob());
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isTimeslotAvailable(Provider provider, Date appointmentDate, Timeslot timeslot) {
+        for (Appointment appointment : appointments) {
+            if (appointment.getDate().equals(appointmentDate) &&
+                    appointment.getTimeslot().equals(timeslot) &&
+                    appointment.getProvider().equals(provider)) {
+                return false; // Only return false, no print statement
+            }
+        }
+        return true;
+    }
+
+
+    private boolean isRoomAvailableAtLocation(Date appointmentDate, Timeslot timeslot, Technician technician, Radiology room, List<Appointment> appointments) {
+        for (Appointment appointment : appointments) {
+            // Check if the appointment is of type Imaging
+            if (appointment instanceof Imaging) {
+                Imaging imagingAppointment = (Imaging) appointment;
+
+                // Cast getProvider() to Provider to access getLocation()
+                Provider provider = (Provider) imagingAppointment.getProvider();
+
+                // Check if the location, room, date, and timeslot match
+                if (provider.getLocation().equals(technician.getLocation()) &&
+                        imagingAppointment.getRoom() == room &&
+                        imagingAppointment.getDate().equals(appointmentDate) &&
+                        imagingAppointment.getTimeslot().equals(timeslot)) {
+                    return false; // Room is not available at this location
+                }
+            }
+        }
+        return true; // Room is available at this location
+    }
+
     private void clearAppointmentCalendar() {
         appointments.clear();
     }
 
-    /**
-     * Method to calculate the total charge for a Patient according to their visits.
-     * @return total charge for all visits.
-     */
     public int calculateTotalCharge(Patient patient) {
         Visit currentVisit = patient.getVisit();  // Assuming visits is a field of type Visit
         int totalCharge = 0;
@@ -418,15 +397,12 @@ public class ClinicManager {
 
     private void reverseList(List<Technician> rotationList) {
         int n = rotationList.size();
-
-        // Use two-pointer technique to reverse the list in place
         for (int i = 0; i < n / 2; i++) {
             Technician temp = rotationList.get(i);
             rotationList.set(i, rotationList.get(n - 1 - i));
             rotationList.set(n - 1 - i, temp);
         }
     }
-
 
     private Date parseDate(String dateStr, boolean isAppointmentDate) {
         String[] parts = dateStr.split("/");
@@ -489,23 +465,40 @@ public class ClinicManager {
         return null;
     }
 
-    private Technician parseTechnician(String providerService) {
-        try {
-            // Attempt to find a matching Radiology service
-            Radiology service = Radiology.valueOf(providerService.toUpperCase());
 
-            // Search for a Technician who can perform this Radiology service
-            for (Provider provider : providers) {
-                if (provider instanceof Technician) {
-                    Technician technician = (Technician) provider;
-                    return technician;  // Return the Technician
-                }
-            }
-            System.out.println(service + " - technician not available for this service.");
-        } catch (IllegalArgumentException e) {
-            System.out.println(providerService + " - imaging service not provided.");
-        }
-        return null;
-    }
+
+//    //////////////////////////////
+//    private void rotateTechnician(Technician technician) {
+//        rotationList.remove(technician); // Remove the technician who just booked an appointment
+//        rotationList.add(technician);    // Add them to the back of the list
+//    }
+//
+//    ///////////////////////////////////
+//    private Technician parseTechnician(String providerService, Date appointmentDate, Timeslot timeslot) {
+//        try {
+//            // Validate the Radiology service
+//            Radiology service = Radiology.valueOf(providerService.toUpperCase());
+//            Technician availableTechnician = findAvailableTechnician(service, appointmentDate, timeslot);
+//
+//            if (availableTechnician == null) {
+//                System.out.println(service + " - technician not available for this service.");
+//            }
+//
+//            return availableTechnician;
+//        } catch (IllegalArgumentException e) {
+//            System.out.println(providerService + " - imaging service not provided.");
+//            return null;
+//        }
+//    }
+//
+//    private Technician findAvailableTechnician(Radiology room, Date appointmentDate, Timeslot timeslot) {
+//        for (Technician technician : rotationList) {
+//            if (isTimeslotAvailable(technician, appointmentDate, timeslot) &&
+//                    isRoomAvailableAtLocation(appointmentDate, timeslot, technician, room, appointments)) {
+//                return technician; // Return the first available technician
+//            }
+//        }
+//        return null; // No available technician found
+//    }
 
 }

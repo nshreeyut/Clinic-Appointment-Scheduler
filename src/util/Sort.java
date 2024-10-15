@@ -116,7 +116,6 @@ public class Sort {
             }
         }
     }
-
     private static void sortByLocation(List<Appointment> appointments) {
         for (int i = 0; i < appointments.size() - 1; i++) {
             for (int j = 0; j < appointments.size() - i - 1; j++) {
@@ -182,7 +181,6 @@ public class Sort {
                 patients.add((Patient) person);
             }
         }
-
         // Sort the patients by profile
         boolean swapped;
         int n = patients.size();
