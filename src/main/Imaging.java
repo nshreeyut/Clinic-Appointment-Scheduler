@@ -1,9 +1,7 @@
 package main;
 import persons.Patient;
 import persons.Technician;
-import persons.Provider;
 import util.Date;
-import util.List;
 
 public class Imaging extends Appointment {
     private Radiology room; // X-ray, Ultrasound, CAT Scan

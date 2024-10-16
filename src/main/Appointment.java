@@ -1,6 +1,9 @@
 package main;
 
 import persons.Person;
+import persons.Provider;
+import persons.Doctor;
+import persons.Technician;
 import util.Date;
 
 /** main.Appointment Class
@@ -26,7 +29,6 @@ public class Appointment implements Comparable<Appointment> {
         this.patient = patient;
         this.provider = provider;
     }
-
     /**
      * Getter method to obtain the main.Date of the appointment.
      * @return date
@@ -51,8 +53,8 @@ public class Appointment implements Comparable<Appointment> {
         return patient;
     }
 
-    public Person setPatient() {
-        return patient;
+    public void setPatient(Person patient) {
+        this.patient = patient;
     }
 
 
@@ -69,16 +71,19 @@ public class Appointment implements Comparable<Appointment> {
      * @param obj Passed in appointment as object.
      * @return A boolean value after the comparison happens.
      */
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
-
         Appointment other = (Appointment) obj;
+        Profile thisProfile = this.patient.getProfile();
+        Profile otherProfile = other.patient.getProfile();
         return this.date.equals(other.date) &&
                 this.timeslot.equals(other.timeslot) &&
-                this.patient.equals(other.patient) &&
-                this.provider.equals(other.provider);
+                thisProfile.getFname().equalsIgnoreCase(otherProfile.getFname()) &&
+                thisProfile.getLname().equalsIgnoreCase(otherProfile.getLname()) &&
+                thisProfile.getDob().equals(otherProfile.getDob());
     }
 
     /**
@@ -87,12 +92,35 @@ public class Appointment implements Comparable<Appointment> {
      */
     @Override
     public String toString() {
-        return String.format("%s %s %s [%s]",
+        String providerDetails;
+
+        if (provider instanceof Technician) {
+            Technician tech = (Technician) provider;
+            providerDetails = String.format("[%s %s, %s, %s][rate: $%d.00]",
+                    tech.getProfile().getFname(),
+                    tech.getProfile().getLname(),
+                    tech.getLocation().getFullLocation(),
+                    tech.getLocation().getCounty(),
+                    tech.rate());
+        } else if (provider instanceof Doctor) {
+            Doctor doc = (Doctor) provider;
+            providerDetails = String.format("[%s %s, %s, %s][specialty: %s, #01]",
+                    doc.getProfile().getFname(),
+                    doc.getProfile().getLname(),
+                    doc.getLocation().getFullLocation(),
+                    doc.getLocation().getCounty(),
+                    doc.getSpecialty());
+        } else {
+            providerDetails = provider.toString(); // Fallback in case it's neither Technician nor Doctor
+        }
+
+        return String.format("%s %s %s %s",
                 date.toString(),
                 timeslot.toString(),
                 patient.toString(),
-                provider.toString());
+                providerDetails);
     }
+
 
     /**
      * Method that compares two appointments based on date, timeslot, provider, and patient.

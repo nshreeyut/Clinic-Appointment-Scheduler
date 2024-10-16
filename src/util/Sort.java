@@ -18,6 +18,7 @@ public class Sort {
             case 'A':
                 sortByAppointment(list);
                 break;
+
             default:
                 throw new IllegalArgumentException("Invalid sort key: " + key);
         }
@@ -143,32 +144,41 @@ public class Sort {
             }
         }
     }
+
     private static void sortByAppointment(List<Appointment> appointments) {
         for (int i = 0; i < appointments.size() - 1; i++) {
             for (int j = 0; j < appointments.size() - i - 1; j++) {
-                int comparisonResult = appointments.get(j).getDate().compareTo(appointments.get(j + 1).getDate());
+                Appointment app1 = appointments.get(j);
+                Appointment app2 = appointments.get(j + 1);
+
+                // Primary comparison by date
+                int comparisonResult = app1.getDate().compareTo(app2.getDate());
 
                 if (comparisonResult == 0) {
-                    comparisonResult = appointments.get(j).getTimeslot().compareTo(appointments.get(j + 1).getTimeslot());
+                    // Secondary comparison by timeslot
+                    comparisonResult = app1.getTimeslot().compareTo(app2.getTimeslot());
 
                     if (comparisonResult == 0) {
-                        Provider provider1 = (Provider) appointments.get(j).getProvider();
-                        Provider provider2 = (Provider) appointments.get(j + 1).getProvider();
+                        // Tertiary comparison by provider name, regardless of provider type
+                        Provider provider1 = (Provider) app1.getProvider();
+                        Provider provider2 = (Provider) app2.getProvider();
 
+                        // Using provider names for comparison
                         String providerName1 = provider1.getName();
                         String providerName2 = provider2.getName();
                         comparisonResult = providerName1.compareToIgnoreCase(providerName2);
                     }
                 }
 
+                // Swap if the current appointment should come after the next one
                 if (comparisonResult > 0) {
-                    Appointment temp = appointments.get(j);
-                    appointments.set(j, appointments.get(j + 1));
-                    appointments.set(j + 1, temp);
+                    appointments.set(j, app2);
+                    appointments.set(j + 1, app1);
                 }
             }
         }
     }
+
 
     public static List<Patient> getSortedPatients(List<Appointment> appointments) {
         List<Patient> patients = new List<>();

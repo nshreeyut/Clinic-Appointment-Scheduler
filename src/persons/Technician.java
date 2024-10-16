@@ -18,7 +18,6 @@ public class Technician extends Provider {
         return ratePerVisit; // Return the technician's rate per visit
     }
 
-
     // Override toString to return Technician information in the required format
     @Override
     public String toString() {

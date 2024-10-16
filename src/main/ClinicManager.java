@@ -45,39 +45,32 @@ public class ClinicManager {
     }
 
     private void processCommand(String command) {
+        if (command == null || command.trim().isEmpty()) {
+            System.out.println("Invalid command!");
+            return;
+        }
         StringTokenizer st = new StringTokenizer(command, ",");
         String cmdType = st.nextToken();
-
         if (cmdType.equals("D")) {
-            if(hasSevenValues(command)){
-            scheduleOfficeAppointment(st);}
+            if (hasSevenValues(command)) {scheduleOfficeAppointment(st); }
         } else if (cmdType.equals("T")) {
-            if(hasSevenValues(command)){
-            scheduleImagingAppointment(st);}
-        } else if (cmdType.equals("C")) {
-            cancelAppointment(st);
+            if (hasSevenValues(command)) {scheduleImagingAppointment(st); }
+        } else if (cmdType.equals("C")) {cancelAppointment(st);
+        } else if (cmdType.equals("R")) {rescheduleAppointment(st);
         } else if (cmdType.equals("PA") || cmdType.equals("PP") || cmdType.equals("PL")) {
-            if (appointments.isEmpty()) {
-                System.out.println("The schedule calendar is empty.");
-            } else {
-                Sort.appointment(appointments, cmdType.charAt(1));
-                printAll();
-            }
-        } else if (cmdType.equals("PS")) {
-            displayBillingStatements();
+            if (appointments.isEmpty()) {System.out.println("The schedule calendar is empty.");
+            } else {Sort.appointment(appointments, cmdType.charAt(1));
+                printAll(); }
+        } else if (cmdType.equals("PS")) {displayBillingStatements();
         } else if (cmdType.equals("PO") || cmdType.equals("PI")) {
-            if (appointments.isEmpty()) {
-                System.out.println("The schedule calendar is empty.");
+            if (appointments.isEmpty()) {System.out.println("The schedule calendar is empty.");
             } else {
                 if (cmdType.equals("PO")) displayOfficeAppointments();
-                else displayImagingAppointments();
-            }
-        } else if (cmdType.equals("PC")) {
-            displayProviderPayment();
-        } else {
-            System.out.println("Invalid command!");
-        }
+                else displayImagingAppointments(); }
+        } else if (cmdType.equals("PC")) {displayProviderPayment();
+        } else {System.out.println("Invalid command!"); }
     }
+
 
     private void scheduleOfficeAppointment(StringTokenizer st) {
         try {
@@ -121,15 +114,20 @@ public class ClinicManager {
             Date appointmentDate = parseDate(st.nextToken(), true);
             Timeslot timeslot = parseTimeslot(st.nextToken());
             if (timeslot == null) return;
+
             Profile profile = new Profile(st.nextToken(), st.nextToken(), parseDate(st.nextToken(), false));
             String providerService = st.nextToken();
+
             Radiology room;
             try {
                 room = Radiology.valueOf(providerService.toUpperCase());
             } catch (IllegalArgumentException e) {
                 System.out.println(providerService + " - imaging service not provided.");
-                return;}
+                return;
+            }
+
             if (isDuplicateAppointment(profile, appointmentDate, timeslot)) return;
+
             Technician technician = null;
             int startIdx = technicianIndex;
             do {
@@ -138,36 +136,113 @@ public class ClinicManager {
                         isRoomAvailableAtLocation(appointmentDate, timeslot, currentTech, room, appointments)) {
                     technician = currentTech;
                     technicianIndex = (technicianIndex + 1) % rotationList.size();
-                    break; }
+                    break;
+                }
                 technicianIndex = (technicianIndex + 1) % rotationList.size();
             } while (technicianIndex != startIdx);
+
             if (technician == null) {
                 System.out.printf("Cannot find an available technician at all locations for %s at slot %d.%n",
                         providerService.toUpperCase(), timeslot.getSlotNumber());
                 return;
             }
-            Patient patient = new Patient(profile, new Visit(null));
-            Imaging newImagingAppointment = new Imaging(appointmentDate, timeslot, patient, technician, room);
+
+            // Create the Imaging appointment
+            Imaging newImagingAppointment = new Imaging(appointmentDate, timeslot, new Patient(profile, null), technician, room);
+
+            // Create a Visit object with the Imaging appointment
+            Visit visit = new Visit(newImagingAppointment);
+
+            // Now create the Patient with the Visit
+            Patient patient = new Patient(profile, visit);
+
+            // Update the Imaging appointment with the correct patient
+            newImagingAppointment.setPatient(patient);
+
+            // Add the Imaging appointment to the list of appointments
             appointments.add(newImagingAppointment);
+
             System.out.printf("%s %s %s %s[%s] booked.\n", appointmentDate, timeslot,
                     profile.getFullName() + " " + profile.getDob(), technician, room.getServiceName());
-        } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
     }
+
 
     private int technicianIndex = 0;
 
-    private void cancelAppointment(StringTokenizer st) {
-        try {
-            Date appointmentDate = parseDate(st.nextToken(), true);
-            Timeslot timeslot = parseTimeslot(st.nextToken());
-            String firstName = st.nextToken();
-            String lastName = st.nextToken();
-            Date dob = parseDate(st.nextToken(), false);
+    private void cancelAppointment(StringTokenizer tokenizer) {
+        if (tokenizer.countTokens() < 5) {
+            System.out.println("Missing data tokens.");
+            return;
+        }
 
-            // Add cancellation processing logic here
-            System.out.println("Appointment for " + firstName + " " + lastName + " has been canceled.");
+        try {
+            Date date = parseDate(tokenizer.nextToken(), true);
+            Timeslot timeslot = parseTimeslot(tokenizer.nextToken());
+            String firstName = tokenizer.nextToken();
+            String lastName = tokenizer.nextToken();
+            Date dob = parseDate(tokenizer.nextToken(), false);
+            Profile patientProfile = new Profile(firstName, lastName, dob);
+            Appointment appointmentToCancel = null;
+            for (int i = 0; i < appointments.size(); i++) {
+                Appointment appointment = appointments.get(i);
+                if (appointment.getDate().equals(date) &&
+                        appointment.getTimeslot().equals(timeslot) &&
+                        appointment.getPatient().getProfile().equals(patientProfile)) {
+                    appointmentToCancel = appointment;
+                    break;
+                }
+            }
+            if (appointmentToCancel != null && appointments.contains(appointmentToCancel)) {
+                appointments.remove(appointmentToCancel);
+                System.out.printf("%s %s %s %s - appointment has been canceled.\n", date, timeslot, firstName + " " + lastName, dob);
+            } else {
+                System.out.printf("%s %s %s %s - appointment does not exist.\n", date, timeslot, firstName + " " + lastName, dob);
+            }
         } catch (Exception e) {
             System.out.println(e.getMessage());
+        }
+    }
+
+    private void rescheduleAppointment(StringTokenizer tokenizer) {
+        if (tokenizer.countTokens() < 6) {
+            System.out.println("Missing data tokens.");
+            return;
+        }
+        try {
+            Date date = parseDate(tokenizer.nextToken(), true);
+            Timeslot oldTimeslot = parseTimeslot(tokenizer.nextToken());
+            Profile patientProfile = new Profile(tokenizer.nextToken(), tokenizer.nextToken(), parseDate(tokenizer.nextToken(), false));
+            Appointment existingAppointment = findAppointmentWithoutProvider(date, oldTimeslot, patientProfile);
+            if (existingAppointment == null) {
+                System.out.printf("%s %s %s %s does not exist.\n", date, oldTimeslot, patientProfile.getFullName(), patientProfile.getDob());
+                return;
+            }
+            Timeslot newTimeslot = parseTimeslot(tokenizer.nextToken());
+            if (newTimeslot == null || oldTimeslot.equals(newTimeslot)) {
+                System.out.printf("%s is already scheduled at %s %s\n", patientProfile.getFullName(), date, newTimeslot);
+                return;
+            }
+            for (Appointment appt : appointments) {
+                if (appt.getDate().equals(date) && appt.getTimeslot().equals(newTimeslot) &&
+                        appt.getPatient().getProfile().equals(patientProfile)) {
+                    System.out.printf("%s has an existing appointment at %s %s\n", patientProfile.getFullName(), date, newTimeslot);
+                    return;
+                }
+            }
+            Provider provider = (Provider) existingAppointment.getProvider();
+            if (isTimeslotBooked(date, newTimeslot, provider)) {
+                System.out.printf("Provider %s has an existing appointment at %s %s\n", provider.getName(), date, newTimeslot);
+                return;
+            }
+            appointments.remove(existingAppointment);
+            appointments.add(new Appointment(date, newTimeslot, existingAppointment.getPatient(), provider));
+            System.out.printf("Rescheduled to %s %s %s %s %s\n", date, newTimeslot, patientProfile.getFullName(), patientProfile.getDob(), provider);
+
+        } catch (Exception e) {
+            System.out.println("Error during rescheduling: " + e.getMessage());
         }
     }
 
@@ -281,7 +356,6 @@ public class ClinicManager {
         return true;
     }
 
-
     private boolean isRoomAvailableAtLocation(Date appointmentDate, Timeslot timeslot, Technician technician, Radiology room, List<Appointment> appointments) {
         for (Appointment appointment : appointments) {
             // Check if the appointment is of type Imaging
@@ -302,6 +376,30 @@ public class ClinicManager {
         }
         return true; // Room is available at this location
     }
+
+    private Appointment findAppointmentWithoutProvider(Date date, Timeslot timeslot, Profile patientProfile) {
+        for (Appointment appointment : appointments) {
+            if (appointment.getDate().equals(date) &&
+                    appointment.getTimeslot().equals(timeslot) &&
+                    appointment.getPatient().getProfile().equals(patientProfile)) {
+                return appointment;
+            }
+        }
+        return null; // Return null if no matching appointment is found
+    }
+
+    private boolean isTimeslotBooked(Date date, Timeslot timeslot, Provider provider) {
+        for (Appointment appointment : appointments) {
+            if (appointment.getDate().equals(date) &&
+                    appointment.getTimeslot().equals(timeslot) &&
+                    appointment.getProvider().equals(provider)) {
+                System.out.printf("%s is not available at slot %d%n", provider.getName(), timeslot.getSlotNumber());
+                return true; // Timeslot is already booked by the provider
+            }
+        }
+        return false; // Timeslot is available
+    }
+
 
     private void clearAppointmentCalendar() {
         appointments.clear();
@@ -439,12 +537,17 @@ public class ClinicManager {
     private Timeslot parseTimeslot(String timeslotStr) {
         try {
             int slotNumber = Integer.parseInt(timeslotStr);
+            if (slotNumber < 1 || slotNumber > 12) {
+                System.out.println(slotNumber + " is not a valid time slot.");
+                return null;
+            }
             return Timeslot.fromSlotNumber(slotNumber);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(timeslotStr + " is not a valid time slot.");
+            System.out.println(timeslotStr + " is not a valid time slot.");
+            return null;
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
-            return null; // Return null if the slot number is invalid
+            return null;
         }
     }
 
