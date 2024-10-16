@@ -144,7 +144,6 @@ public class Sort {
             }
         }
     }
-
     private static void sortByAppointment(List<Appointment> appointments) {
         for (int i = 0; i < appointments.size() - 1; i++) {
             for (int j = 0; j < appointments.size() - i - 1; j++) {
@@ -171,6 +170,71 @@ public class Sort {
                 }
 
                 // Swap if the current appointment should come after the next one
+                if (comparisonResult > 0) {
+                    appointments.set(j, app2);
+                    appointments.set(j + 1, app1);
+                }
+            }
+        }
+    }
+
+    public static void sortOfficeAppointments(List<Appointment> appointments) {
+        for (int i = 0; i < appointments.size() - 1; i++) {
+            for (int j = 0; j < appointments.size() - i - 1; j++) {
+                Appointment app1 = appointments.get(j);
+                Appointment app2 = appointments.get(j + 1);
+
+                // Cast providers to access location details
+                Provider provider1 = (Provider) app1.getProvider();
+                Provider provider2 = (Provider) app2.getProvider();
+
+                // Primary sort by county
+                int comparisonResult = provider1.getLocation().getCounty()
+                        .compareToIgnoreCase(provider2.getLocation().getCounty());
+
+                // If counties are the same, sort by date
+                if (comparisonResult == 0) {
+                    comparisonResult = app1.getDate().compareTo(app2.getDate());
+
+                    // If dates are also the same, sort by timeslot
+                    if (comparisonResult == 0) {
+                        comparisonResult = app1.getTimeslot().compareTo(app2.getTimeslot());
+                    }
+                }
+
+                // Swap if necessary
+                if (comparisonResult > 0) {
+                    appointments.set(j, app2);
+                    appointments.set(j + 1, app1);
+                }
+            }
+        }
+    }
+    public static void sortImagingAppointments(List<Appointment> appointments) {
+        for (int i = 0; i < appointments.size() - 1; i++) {
+            for (int j = 0; j < appointments.size() - i - 1; j++) {
+                Appointment app1 = appointments.get(j);
+                Appointment app2 = appointments.get(j + 1);
+
+                // Cast the provider to access location details
+                Provider provider1 = (Provider) app1.getProvider();
+                Provider provider2 = (Provider) app2.getProvider();
+
+                // Primary comparison by county
+                int comparisonResult = provider1.getLocation().getCounty()
+                        .compareToIgnoreCase(provider2.getLocation().getCounty());
+
+                // If counties are the same, compare dates
+                if (comparisonResult == 0) {
+                    comparisonResult = app1.getDate().compareTo(app2.getDate());
+
+                    // If dates are the same, compare timeslots
+                    if (comparisonResult == 0) {
+                        comparisonResult = app1.getTimeslot().compareTo(app2.getTimeslot());
+                    }
+                }
+
+                // Swap if necessary
                 if (comparisonResult > 0) {
                     appointments.set(j, app2);
                     appointments.set(j + 1, app1);

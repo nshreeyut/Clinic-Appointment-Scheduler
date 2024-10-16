@@ -20,6 +20,9 @@ public class Patient extends Person {
         super(profile); // Call the constructor of the Person class
         this.visit = visit;
     }
+    public Patient(Profile profile){
+        super(profile);
+    }
 
     /**
      * Getter method to obtain the visit associated with the patient.
@@ -43,7 +46,7 @@ public class Patient extends Person {
      */
     @Override
     public String toString() {
-        return String.format("%s, Visit: %s", super.toString(), visit.toString());
+        return String.format("%s", super.toString());
     }
 
     /**

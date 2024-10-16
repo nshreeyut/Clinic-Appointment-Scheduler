@@ -102,16 +102,14 @@ public class Appointment implements Comparable<Appointment> {
                     tech.getLocation().getFullLocation(),
                     tech.getLocation().getCounty(),
                     tech.rate());
-        } else if (provider instanceof Doctor) {
+        } else{
             Doctor doc = (Doctor) provider;
-            providerDetails = String.format("[%s %s, %s, %s][specialty: %s, #01]",
+            providerDetails = String.format("[%s %s, %s, %s][specialty: %s]",
                     doc.getProfile().getFname(),
                     doc.getProfile().getLname(),
                     doc.getLocation().getFullLocation(),
                     doc.getLocation().getCounty(),
                     doc.getSpecialty());
-        } else {
-            providerDetails = provider.toString(); // Fallback in case it's neither Technician nor Doctor
         }
 
         return String.format("%s %s %s %s",

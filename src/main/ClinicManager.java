@@ -63,9 +63,11 @@ public class ClinicManager {
                 printAll(); }
         } else if (cmdType.equals("PS")) {displayBillingStatements();
         } else if (cmdType.equals("PO") || cmdType.equals("PI")) {
-            if (appointments.isEmpty()) {System.out.println("The schedule calendar is empty.");
+            if (appointments.isEmpty()) {
+                System.out.println("The schedule calendar is empty.");
             } else {
-                if (cmdType.equals("PO")) displayOfficeAppointments();
+                if (cmdType.equals("PO"))
+                    displayOfficeAppointments();
                 else displayImagingAppointments(); }
         } else if (cmdType.equals("PC")) {displayProviderPayment();
         } else {System.out.println("Invalid command!"); }
@@ -147,19 +149,19 @@ public class ClinicManager {
                 return;
             }
 
-            // Create the Imaging appointment
-            Imaging newImagingAppointment = new Imaging(appointmentDate, timeslot, new Patient(profile, null), technician, room);
+            // First, create an Imaging appointment without adding it to the list
+            Imaging newImagingAppointment = new Imaging(appointmentDate, timeslot, new Patient(profile), technician, room);
 
-            // Create a Visit object with the Imaging appointment
+            // Then, create the Visit with the new Imaging appointment
             Visit visit = new Visit(newImagingAppointment);
 
-            // Now create the Patient with the Visit
+            // Assign the Visit to the Patient
             Patient patient = new Patient(profile, visit);
 
-            // Update the Imaging appointment with the correct patient
+            // Update the Imaging appointment with the patient
             newImagingAppointment.setPatient(patient);
 
-            // Add the Imaging appointment to the list of appointments
+            // Finally, add the Imaging appointment to the appointments list
             appointments.add(newImagingAppointment);
 
             System.out.printf("%s %s %s %s[%s] booked.\n", appointmentDate, timeslot,
@@ -252,23 +254,45 @@ public class ClinicManager {
         }
         System.out.println("** List of office appointments ordered by county/date/time.");
         for (Appointment appt : appointments) {
-            // SORTING ALGORITHM CALL HERE
+            Sort.sortOfficeAppointments(appointments); // Sort the appointments by county, date, time
             System.out.println(appt);
         }
         System.out.println("** end of list **");
     }
 
     private void displayImagingAppointments() {
-        if(appointments.isEmpty()){
+        if (appointments.isEmpty()) {
             System.out.println("The schedule calendar is empty.");
+            return;
         }
-        System.out.println("** List of radiology appointments ordered by county/date/time.");
+
+        // Create a list to hold only Imaging appointments
+        List<Appointment> imagingAppointments = new List<>();
+
+        // Filter appointments for Imaging instances and add them to the imaging list
         for (Appointment appt : appointments) {
-            // SORTING ALGORITHM CALL HERE
-            System.out.println(appt);
+            if (appt instanceof Imaging) {
+                imagingAppointments.add(appt);
+            }
+        }
+
+        // Check if there are any imaging appointments to display
+        if (imagingAppointments.isEmpty()) {
+            System.out.println("No radiology appointments scheduled.");
+            return;
+        }
+
+        // Sort the imaging appointments by county, date, and time
+        Sort.sortImagingAppointments(imagingAppointments);
+
+        System.out.println("** List of radiology appointments ordered by county/date/time.");
+        for (Appointment appt : imagingAppointments) {
+            System.out.println(appt); // This will call Imaging's toString for Imaging instances
         }
         System.out.println("** end of list **");
     }
+
+
     // WHAT THEY ARE EXPECTED TO BE PAID
     private void displayProviderPayment() {
         if(appointments.isEmpty()){
