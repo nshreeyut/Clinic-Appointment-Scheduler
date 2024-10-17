@@ -58,4 +58,5 @@ public enum Location {
         return String.format("%s, %s %s", getCity(), getCounty(), getZip());
     }
 
+
 }

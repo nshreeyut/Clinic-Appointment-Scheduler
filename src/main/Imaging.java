@@ -40,6 +40,6 @@ public class Imaging extends Appointment {
      */
     @Override
     public String toString() {
-        return String.format("%s Imaging Type: %s", super.toString(), room);
+        return String.format("%s [%s]", super.toString(), room);
     }
 }

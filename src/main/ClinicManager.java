@@ -38,6 +38,7 @@ public class ClinicManager {
     /**
      * Run method that starts the whole program.
      */
+    private static final int STORINGARRAYSIZE = 20;
     public void run() {
         Scanner scanner = new Scanner(System.in);
         System.out.println("Clinic Manager is running...");
@@ -118,6 +119,7 @@ public class ClinicManager {
 
             Appointment newAppointment = new Appointment(appointmentDate, timeslot, person, provider);
             appointments.add(newAppointment);
+
             System.out.printf("%s %s %s %s booked.\n",
                     appointmentDate,
                     timeslot,
@@ -137,8 +139,10 @@ public class ClinicManager {
             Date appointmentDate = parseDate(st.nextToken(), true);
             Timeslot timeslot = parseTimeslot(st.nextToken());
             if (timeslot == null) return;
+
             Profile profile = new Profile(st.nextToken(), st.nextToken(), parseDate(st.nextToken(), false));
             String providerService = st.nextToken();
+
             Radiology room;
             try {
                 room = Radiology.valueOf(providerService.toUpperCase());
@@ -146,7 +150,9 @@ public class ClinicManager {
                 System.out.println(providerService + " - imaging service not provided.");
                 return;
             }
+
             if (isDuplicateAppointment(profile, appointmentDate, timeslot)) return;
+
             Technician technician = null;
             int startIdx = technicianIndex;
             do {
@@ -171,7 +177,6 @@ public class ClinicManager {
             Patient patient = new Patient(profile, visit);
             newImagingAppointment.setPatient(patient);
             appointments.add(newImagingAppointment);
-
             System.out.printf("%s %s %s %s[%s] booked.\n", appointmentDate, timeslot,
                     profile.getFullName() + " " + profile.getDob(), technician, room.getServiceName());
         } catch (IllegalArgumentException e) {
@@ -265,16 +270,40 @@ public class ClinicManager {
      * Method that uses Sorting Algorithm from Sort class to List office Appointments.
      */
     private void displayOfficeAppointments() {
-        if(appointments.isEmpty()){
+        if (appointments.isEmpty()) {
             System.out.println("The schedule calendar is empty.");
+            return; // Exit the method if the list is empty
         }
-        System.out.println("** List of office appointments ordered by county/date/time.");
+
+        // Create a list to hold only doctor appointments
+        List<Appointment> doctorAppointments = new List<>();
+
+        // Filter appointments for those with a Doctor as the provider
         for (Appointment appt : appointments) {
-            Sort.sortOfficeAppointments(appointments); // Sort the appointments by county, date, time
-            System.out.println(appt);
+            Person person = appt.getProvider(); // Get the provider as a Person
+            if (person instanceof Doctor) {
+                doctorAppointments.add(appt); // Add doctor appointments to the list
+            }
+        }
+
+        // Check if there are any doctor appointments to display
+        if (doctorAppointments.isEmpty()) {
+            System.out.println("No office appointments scheduled with doctors.");
+            return;
+        }
+
+        // Sort the filtered list of doctor appointments by county, date, and time
+        Sort.sortOfficeAppointments(doctorAppointments);
+
+        // Display the sorted doctor appointments
+        System.out.println("** List of office appointments ordered by county/date/time.");
+        for (Appointment appt : doctorAppointments) {
+            System.out.println(appt); // Print sorted doctor appointments
         }
         System.out.println("** end of list **");
     }
+
+
 
     /**
      * Method that uses Sorting Algorithm from Sort Class to List Imaging Appointment.
@@ -294,6 +323,7 @@ public class ClinicManager {
             System.out.println("The schedule calendar is empty.");
             return;
         }
+        // Sort the imaging appointments by county, date, and time
         Sort.sortImagingAppointments(imagingAppointments);
         System.out.println("** List of radiology appointments ordered by county/date/time.");
         for (Appointment appt : imagingAppointments) {
@@ -302,20 +332,69 @@ public class ClinicManager {
         System.out.println("** end of list **");
     }
 
+    // WHAT THEY ARE EXPECTED TO BE PAID
 
     /**
      * Display the provider payment information, credit amount ordered by provider.
       */
     private void displayProviderPayment() {
-        if(appointments.isEmpty()){
+        if (appointments.isEmpty()) {
             System.out.println("The schedule calendar is empty.");
-        } else {
-            System.out.println("** Credit amount ordered by provider. **");
-            for (Provider provider : providers) {
-                System.out.println(provider.getFullName() + " [credit amount: $" + provider.rate() + "]");
-            }
-            System.out.println("** end of list **");
+            return;
         }
+
+        // Array to track provider credit (assuming you know the maximum number of providers)
+        Provider[] providersArray = new Provider[appointments.size()]; // Adjust the size if necessary
+        int[] providerTotalCharges = new int[appointments.size()]; // Corresponding charges for providers
+        int providerCount = 0;
+
+        // Iterate over all appointments
+        for (Appointment appointment : appointments) {
+            Person providerPerson = appointment.getProvider();
+
+            if (providerPerson instanceof Provider) {
+                Provider provider = (Provider) providerPerson;
+
+                // Check if this provider is already in the providersArray
+                int index = -1;
+                for (int i = 0; i < providerCount; i++) {
+                    if (providersArray[i].equals(provider)) {
+                        index = i; // Found existing provider
+                        break;
+                    }
+                }
+
+                // If provider is new, add it to the providersArray
+                if (index == -1) {
+                    providersArray[providerCount] = provider;
+                    index = providerCount;
+                    providerCount++;
+                }
+
+                // Accumulate charges for this provider
+                if (provider instanceof Doctor) {
+                    Specialty specialty = ((Doctor) provider).getSpecialty();
+                    providerTotalCharges[index] += specialty.getCharge();
+                } else if (provider instanceof Technician && appointment instanceof Imaging) {
+                    int technicianRate = ((Technician) provider).rate();
+                    providerTotalCharges[index] += technicianRate;
+                }
+            }
+        }
+
+        // Call the sorting method to sort by last name and date of birth
+        Sort.sortProvidersByLastNameAndDOB(providersArray, providerTotalCharges, providerCount);
+
+        // Display the sorted provider payments
+        System.out.println("** Credit amount ordered by provider (sorted by last name and date of birth). **");
+        for (int i = 0; i < providerCount; i++) {
+            System.out.printf("(%d) %s %s [credit amount: $%.2f]%n",
+                    (i + 1),
+                    providersArray[i].getProfile().getFullName().toUpperCase(),
+                    providersArray[i].getProfile().getDob(),
+                    (double) providerTotalCharges[i]); // Format credit amount to two decimal places
+        }
+        System.out.println("** end of list **");
     }
 
     /**
@@ -326,23 +405,61 @@ public class ClinicManager {
             System.out.println("The schedule calendar is empty.");
             return;
         }
-        List<Patient> sortedPatients = Sort.getSortedPatients(appointments);
-        if (sortedPatients.isEmpty()) {
-            System.out.println("The schedule calendar is empty.");
-            return;
-        }
-        System.out.println("\n** Billing statement ordered by patient **");
-        for (int i = 0; i < sortedPatients.size(); i++) {
-            Patient patient = sortedPatients.get(i);
-            if (patient == null) continue;
 
-            double totalCharge = calculateTotalCharge(patient);
-            System.out.printf("(%d) %s [amount due: $%,.2f]\n",
-                    i + 1, patient.getProfile().toString(), totalCharge);
+        // Array to track patients and their total charges
+        Patient[] patientsArray = new Patient[appointments.size()]; // Adjust the size if necessary
+        int[] patientTotalCharges = new int[appointments.size()]; // Corresponding total charges for each patient
+        int patientCount = 0;
+
+        // Iterate over all appointments to gather all visits for each patient
+        for (Appointment appointment : appointments) {
+            Person patientPerson = appointment.getPatient();  // Assuming the Person is a Patient
+
+            if (patientPerson instanceof Patient) {
+                Patient patient = (Patient) patientPerson;
+
+                // Check if this patient is already in the patientsArray
+                int index = -1;
+                for (int i = 0; i < patientCount; i++) {
+                    if (patientsArray[i].equals(patient)) {
+                        index = i; // Found existing patient
+                        break;
+                    }
+                }
+
+                // If patient is new, add them to the patientsArray
+                if (index == -1) {
+                    patientsArray[patientCount] = patient;
+                    index = patientCount;
+                    patientCount++;
+                }
+
+                // Accumulate charges for this patient
+                int totalCharge = calculateTotalCharge(patient);
+                patientTotalCharges[index] += totalCharge; // Accumulate charges for multiple visits
+            }
+        }
+
+        // Sort patients by last name and date of birth
+        Sort.sortPatientsByLastNameAndDOB(patientsArray, patientTotalCharges, patientCount);
+
+        // Display the sorted billing statements
+        System.out.println("** Billing statement ordered by patient. **");
+        for (int i = 0; i < patientCount; i++) {
+            System.out.printf("(%d) %s %s [due: $%d]%n",
+                    (i + 1),
+                    patientsArray[i].getProfile().getFullName().toUpperCase(),
+                    patientsArray[i].getProfile().getDob(),
+                    patientTotalCharges[i]);
         }
         System.out.println("** end of list **");
-        clearAppointmentCalendar();
+
+        clearAppointmentCalendar(); // Clear appointments at the end
     }
+
+
+
+
 
     /**
      * Method that helps print All the appointment from a passed in List.
@@ -495,10 +612,11 @@ public class ClinicManager {
      * @param patient the patient whose appointments are to be totaled
      * @return the total charge for the patient's appointments
      */
-    private int calculateTotalCharge(Patient patient) {
-        Visit currentVisit = patient.getVisit();  // Assuming visits is a field of type Visit
+    public int calculateTotalCharge(Patient patient) {
+        Visit currentVisit = patient.getVisit();  // Assuming the visit is a field in Patient
         int totalCharge = 0;
 
+        // Iterate through the patient's visit linked list
         while (currentVisit != null) {
             Appointment appointment = currentVisit.getAppointment();
             Person provider = appointment.getProvider();
@@ -508,17 +626,23 @@ public class ClinicManager {
                 Specialty specialty = ((Doctor) provider).getSpecialty();
                 totalCharge += specialty.getCharge();
             } else if (provider instanceof Technician) {
-                // Imaging charges depend on the technician's rate and type of radiology service
+                // Ensure this is an imaging appointment
                 if (appointment instanceof Imaging) {
-                    int roomCharge = ((Technician) provider).rate(); // Cast provider to Technician to call rate()
-                    totalCharge += roomCharge;
+                    // Add the technician's rate
+                    int technicianRate = ((Technician) provider).rate();
+                    totalCharge += technicianRate;
                 }
             }
 
+            // Move to the next visit in the linked list
             currentVisit = currentVisit.getNext();
         }
+
         return totalCharge;
     }
+
+
+
 
     /**
      * Loads providers from a text file and adds them to the provider list.
@@ -691,5 +815,41 @@ public class ClinicManager {
         }
         return null;
     }
+
+
+
+//    //////////////////////////////
+//    private void rotateTechnician(Technician technician) {
+//        rotationList.remove(technician); // Remove the technician who just booked an appointment
+//        rotationList.add(technician);    // Add them to the back of the list
+//    }
+//
+//    ///////////////////////////////////
+//    private Technician parseTechnician(String providerService, Date appointmentDate, Timeslot timeslot) {
+//        try {
+//            // Validate the Radiology service
+//            Radiology service = Radiology.valueOf(providerService.toUpperCase());
+//            Technician availableTechnician = findAvailableTechnician(service, appointmentDate, timeslot);
+//
+//            if (availableTechnician == null) {
+//                System.out.println(service + " - technician not available for this service.");
+//            }
+//
+//            return availableTechnician;
+//        } catch (IllegalArgumentException e) {
+//            System.out.println(providerService + " - imaging service not provided.");
+//            return null;
+//        }
+//    }
+//
+//    private Technician findAvailableTechnician(Radiology room, Date appointmentDate, Timeslot timeslot) {
+//        for (Technician technician : rotationList) {
+//            if (isTimeslotAvailable(technician, appointmentDate, timeslot) &&
+//                    isRoomAvailableAtLocation(appointmentDate, timeslot, technician, room, appointments)) {
+//                return technician; // Return the first available technician
+//            }
+//        }
+//        return null; // No available technician found
+//    }
 
 }
