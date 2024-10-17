@@ -11,12 +11,19 @@ import util.Location;
 import util.Sort;
 import util.Date;
 
-
+/**
+ * Main user interface class that handles all the command inputs and outputs.
+ * @author Shreeyut
+ * @author Andy
+ */
 public class ClinicManager {
     private List<Provider> providers;
     private List<Appointment> appointments;
     private List<Technician> rotationList;
 
+    /**
+     * ClinicManager Constructor
+     */
     public ClinicManager() {
         providers = new List<>();
         appointments = new List<>();
@@ -28,6 +35,9 @@ public class ClinicManager {
         displayRotationList();
     }
 
+    /**
+     * Run method that starts the whole program.
+     */
     public void run() {
         Scanner scanner = new Scanner(System.in);
         System.out.println("Clinic Manager is running...");
@@ -44,6 +54,10 @@ public class ClinicManager {
         scanner.close();
     }
 
+    /**
+     * Helper method for the RUN command that processes the command.
+     * @param command
+     */
     private void processCommand(String command) {
         if (command == null || command.trim().isEmpty()) {
             System.out.println("Invalid command!");
@@ -73,7 +87,10 @@ public class ClinicManager {
         } else {System.out.println("Invalid command!"); }
     }
 
-
+    /**
+     * Method that helps schedule all office appointments.
+     * @param st String that is passed in.
+     */
     private void scheduleOfficeAppointment(StringTokenizer st) {
         try {
             Date appointmentDate = parseDate(st.nextToken(), true);
@@ -111,15 +128,17 @@ public class ClinicManager {
         }
     }
 
+    /**
+     * Method that helps schedule all imaging appointment
+     * @param st String Passed in.
+     */
     private void scheduleImagingAppointment(StringTokenizer st) {
         try {
             Date appointmentDate = parseDate(st.nextToken(), true);
             Timeslot timeslot = parseTimeslot(st.nextToken());
             if (timeslot == null) return;
-
             Profile profile = new Profile(st.nextToken(), st.nextToken(), parseDate(st.nextToken(), false));
             String providerService = st.nextToken();
-
             Radiology room;
             try {
                 room = Radiology.valueOf(providerService.toUpperCase());
@@ -127,9 +146,7 @@ public class ClinicManager {
                 System.out.println(providerService + " - imaging service not provided.");
                 return;
             }
-
             if (isDuplicateAppointment(profile, appointmentDate, timeslot)) return;
-
             Technician technician = null;
             int startIdx = technicianIndex;
             do {
@@ -149,19 +166,10 @@ public class ClinicManager {
                 return;
             }
 
-            // First, create an Imaging appointment without adding it to the list
             Imaging newImagingAppointment = new Imaging(appointmentDate, timeslot, new Patient(profile), technician, room);
-
-            // Then, create the Visit with the new Imaging appointment
             Visit visit = new Visit(newImagingAppointment);
-
-            // Assign the Visit to the Patient
             Patient patient = new Patient(profile, visit);
-
-            // Update the Imaging appointment with the patient
             newImagingAppointment.setPatient(patient);
-
-            // Finally, add the Imaging appointment to the appointments list
             appointments.add(newImagingAppointment);
 
             System.out.printf("%s %s %s %s[%s] booked.\n", appointmentDate, timeslot,
@@ -169,11 +177,12 @@ public class ClinicManager {
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
         }
-    }
+    } private int technicianIndex = 0;
 
-
-    private int technicianIndex = 0;
-
+    /**
+     * Method that helps cancel and remove an appointment from the List.
+     * @param tokenizer Passed in Tokenizer.
+     */
     private void cancelAppointment(StringTokenizer tokenizer) {
         if (tokenizer.countTokens() < 5) {
             System.out.println("Missing data tokens.");
@@ -208,6 +217,10 @@ public class ClinicManager {
         }
     }
 
+    /**
+     * Method that helps reschedule an appointment from the List.
+     * @param tokenizer Passed in tokenizer.
+     */
     private void rescheduleAppointment(StringTokenizer tokenizer) {
         if (tokenizer.countTokens() < 6) {
             System.out.println("Missing data tokens.");
@@ -248,6 +261,9 @@ public class ClinicManager {
         }
     }
 
+    /**
+     * Method that uses Sorting Algorithm from Sort class to List office Appointments.
+     */
     private void displayOfficeAppointments() {
         if(appointments.isEmpty()){
             System.out.println("The schedule calendar is empty.");
@@ -260,40 +276,36 @@ public class ClinicManager {
         System.out.println("** end of list **");
     }
 
+    /**
+     * Method that uses Sorting Algorithm from Sort Class to List Imaging Appointment.
+     */
     private void displayImagingAppointments() {
         if (appointments.isEmpty()) {
             System.out.println("The schedule calendar is empty.");
             return;
         }
-
-        // Create a list to hold only Imaging appointments
         List<Appointment> imagingAppointments = new List<>();
-
-        // Filter appointments for Imaging instances and add them to the imaging list
         for (Appointment appt : appointments) {
             if (appt instanceof Imaging) {
                 imagingAppointments.add(appt);
             }
         }
-
-        // Check if there are any imaging appointments to display
         if (imagingAppointments.isEmpty()) {
-            System.out.println("No radiology appointments scheduled.");
+            System.out.println("The schedule calendar is empty.");
             return;
         }
-
-        // Sort the imaging appointments by county, date, and time
         Sort.sortImagingAppointments(imagingAppointments);
-
         System.out.println("** List of radiology appointments ordered by county/date/time.");
         for (Appointment appt : imagingAppointments) {
-            System.out.println(appt); // This will call Imaging's toString for Imaging instances
+            System.out.println(appt);
         }
         System.out.println("** end of list **");
     }
 
 
-    // WHAT THEY ARE EXPECTED TO BE PAID
+    /**
+     * Display the provider payment information, credit amount ordered by provider.
+      */
     private void displayProviderPayment() {
         if(appointments.isEmpty()){
             System.out.println("The schedule calendar is empty.");
@@ -306,6 +318,9 @@ public class ClinicManager {
         }
     }
 
+    /**
+     * Print Billing statements for Patient.
+     */
     private void displayBillingStatements() {
         if (appointments.isEmpty()) {
             System.out.println("The schedule calendar is empty.");
@@ -313,7 +328,7 @@ public class ClinicManager {
         }
         List<Patient> sortedPatients = Sort.getSortedPatients(appointments);
         if (sortedPatients.isEmpty()) {
-            System.out.println("No completed appointments found.");
+            System.out.println("The schedule calendar is empty.");
             return;
         }
         System.out.println("\n** Billing statement ordered by patient **");
@@ -329,7 +344,9 @@ public class ClinicManager {
         clearAppointmentCalendar();
     }
 
-
+    /**
+     * Method that helps print All the appointment from a passed in List.
+     */
     public void printAll() {
         for (Appointment appointment : appointments) {
             System.out.println(appointment.toString());
@@ -355,6 +372,13 @@ public class ClinicManager {
         return true; // Passes only if exactly 7 tokens are present
     }
 
+    /**
+     * Method that checks for a duplicate appointment.
+     * @param profile Passed in profile
+     * @param appointmentDate Passed in Appointment date.
+     * @param timeslot Passed in timeslot of the appointment.
+     * @return Ture or False
+     */
     private boolean isDuplicateAppointment(Profile profile, Date appointmentDate, Timeslot timeslot) {
         for (Appointment appointment : appointments) {
             if (appointment.getDate().equals(appointmentDate) &&
@@ -369,6 +393,14 @@ public class ClinicManager {
         return false;
     }
 
+    /**
+     * Checks if a given timeslot is available for a specified provider on a particular date.
+     *
+     * @param provider       the provider to check availability for
+     * @param appointmentDate the date of the appointment
+     * @param timeslot       the timeslot of the appointment
+     * @return true if the timeslot is available for the provider on the given date, false otherwise
+     */
     private boolean isTimeslotAvailable(Provider provider, Date appointmentDate, Timeslot timeslot) {
         for (Appointment appointment : appointments) {
             if (appointment.getDate().equals(appointmentDate) &&
@@ -380,6 +412,16 @@ public class ClinicManager {
         return true;
     }
 
+    /**
+     * Checks if a radiology room is available at a technician's location on a specified date and timeslot.
+     *
+     * @param appointmentDate the date of the appointment
+     * @param timeslot       the timeslot of the appointment
+     * @param technician     the technician associated with the appointment
+     * @param room           the radiology room to check availability for
+     * @param appointments   the list of existing appointments
+     * @return true if the room is available at the location, false otherwise
+     */
     private boolean isRoomAvailableAtLocation(Date appointmentDate, Timeslot timeslot, Technician technician, Radiology room, List<Appointment> appointments) {
         for (Appointment appointment : appointments) {
             // Check if the appointment is of type Imaging
@@ -401,6 +443,14 @@ public class ClinicManager {
         return true; // Room is available at this location
     }
 
+    /**
+     * Finds an appointment by date, timeslot, and patient profile without requiring a provider.
+     *
+     * @param date           the date of the appointment
+     * @param timeslot       the timeslot of the appointment
+     * @param patientProfile the profile of the patient
+     * @return the appointment if found, null otherwise
+     */
     private Appointment findAppointmentWithoutProvider(Date date, Timeslot timeslot, Profile patientProfile) {
         for (Appointment appointment : appointments) {
             if (appointment.getDate().equals(date) &&
@@ -412,6 +462,14 @@ public class ClinicManager {
         return null; // Return null if no matching appointment is found
     }
 
+    /**
+     * Checks if a timeslot is booked by a specified provider on a particular date, and prints availability status.
+     *
+     * @param date      the date of the timeslot
+     * @param timeslot  the timeslot to check
+     * @param provider  the provider associated with the timeslot
+     * @return true if the timeslot is booked by the provider, false otherwise
+     */
     private boolean isTimeslotBooked(Date date, Timeslot timeslot, Provider provider) {
         for (Appointment appointment : appointments) {
             if (appointment.getDate().equals(date) &&
@@ -424,12 +482,20 @@ public class ClinicManager {
         return false; // Timeslot is available
     }
 
-
+    /**
+     * Clears all appointments from the calendar.
+     */
     private void clearAppointmentCalendar() {
         appointments.clear();
     }
 
-    public int calculateTotalCharge(Patient patient) {
+    /**
+     * Calculates the total charge for all appointments associated with a patient.
+     *
+     * @param patient the patient whose appointments are to be totaled
+     * @return the total charge for the patient's appointments
+     */
+    private int calculateTotalCharge(Patient patient) {
         Visit currentVisit = patient.getVisit();  // Assuming visits is a field of type Visit
         int totalCharge = 0;
 
@@ -454,6 +520,9 @@ public class ClinicManager {
         return totalCharge;
     }
 
+    /**
+     * Loads providers from a text file and adds them to the provider list.
+     */
     private void loadProviders() {
         try {
             Scanner fileScanner = new Scanner(new File("providers.txt"));
@@ -492,6 +561,9 @@ public class ClinicManager {
         }
     }
 
+    /**
+     * Displays the list of providers, sorted according to specific criteria.
+     */
     private void displayProviders() {
         Sort.provider(providers);
         for (Provider provider : providers) {
@@ -500,6 +572,9 @@ public class ClinicManager {
         System.out.println();
     }
 
+    /**
+     * Displays the rotation list of technicians, in reverse order, with formatted output.
+     */
     private void displayRotationList() {
         // Reverse the order of rotationList in-place
         reverseList(rotationList);
@@ -517,6 +592,11 @@ public class ClinicManager {
         System.out.println();
     }
 
+    /**
+     * Reverses the order of the technicians in the rotation list.
+     *
+     * @param rotationList the list of technicians to be reversed
+     */
     private void reverseList(List<Technician> rotationList) {
         int n = rotationList.size();
         for (int i = 0; i < n / 2; i++) {
@@ -526,6 +606,14 @@ public class ClinicManager {
         }
     }
 
+    /**
+     * Parses a date string and creates a Date object, validating its format and logical constraints.
+     *
+     * @param dateStr           the date string to parse
+     * @param isAppointmentDate a flag indicating if the date is for an appointment (applies specific validations)
+     * @return the Date object created from the string
+     * @throws IllegalArgumentException if the date format is invalid or fails other logical constraints
+     */
     private Date parseDate(String dateStr, boolean isAppointmentDate) {
         String[] parts = dateStr.split("/");
         if (parts.length != 3) throw new IllegalArgumentException("Invalid date format.");
@@ -558,6 +646,12 @@ public class ClinicManager {
         return date;
     }
 
+    /**
+     * Parses a timeslot string and creates a Timeslot object, validating its range.
+     *
+     * @param timeslotStr the string representation of the timeslot
+     * @return the Timeslot object created from the string, or null if invalid
+     */
     private Timeslot parseTimeslot(String timeslotStr) {
         try {
             int slotNumber = Integer.parseInt(timeslotStr);
@@ -575,6 +669,12 @@ public class ClinicManager {
         }
     }
 
+    /**
+     * Finds a Doctor by their NPI number from the list of providers.
+     *
+     * @param providerNpi the NPI number of the doctor
+     * @return the Doctor object if found, null otherwise
+     */
     private Doctor parseDoctor(String providerNpi) {
         if (providerNpi.matches("\\d+")) {  // Check if providerNpi is numeric
             for (Provider provider : providers) {
@@ -591,41 +691,5 @@ public class ClinicManager {
         }
         return null;
     }
-
-
-
-//    //////////////////////////////
-//    private void rotateTechnician(Technician technician) {
-//        rotationList.remove(technician); // Remove the technician who just booked an appointment
-//        rotationList.add(technician);    // Add them to the back of the list
-//    }
-//
-//    ///////////////////////////////////
-//    private Technician parseTechnician(String providerService, Date appointmentDate, Timeslot timeslot) {
-//        try {
-//            // Validate the Radiology service
-//            Radiology service = Radiology.valueOf(providerService.toUpperCase());
-//            Technician availableTechnician = findAvailableTechnician(service, appointmentDate, timeslot);
-//
-//            if (availableTechnician == null) {
-//                System.out.println(service + " - technician not available for this service.");
-//            }
-//
-//            return availableTechnician;
-//        } catch (IllegalArgumentException e) {
-//            System.out.println(providerService + " - imaging service not provided.");
-//            return null;
-//        }
-//    }
-//
-//    private Technician findAvailableTechnician(Radiology room, Date appointmentDate, Timeslot timeslot) {
-//        for (Technician technician : rotationList) {
-//            if (isTimeslotAvailable(technician, appointmentDate, timeslot) &&
-//                    isRoomAvailableAtLocation(appointmentDate, timeslot, technician, room, appointments)) {
-//                return technician; // Return the first available technician
-//            }
-//        }
-//        return null; // No available technician found
-//    }
 
 }

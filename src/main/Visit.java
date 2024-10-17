@@ -1,6 +1,6 @@
 package main;
 
-/** clinic.Visit Class
+/** Visit Class
  * @author Shreeyut
  * @author Andy
  */
@@ -35,16 +35,8 @@ public class Visit {
     }
 
     /**
-     * Set the reference to the next visit.
-     * @param next next visit to be set.
-     */
-    public void setNext(Visit next) {
-        this.next = next;
-    }
-
-    /**
      * Returns a String representation of the visit.
-     * @return
+     * @return String representation.
      */
     @Override
     public String toString() {

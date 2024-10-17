@@ -20,6 +20,11 @@ public class Patient extends Person {
         super(profile); // Call the constructor of the Person class
         this.visit = visit;
     }
+
+    /**
+     * Copy Constructor.
+     * @param profile Passed in profile.
+     */
     public Patient(Profile profile){
         super(profile);
     }

@@ -50,6 +50,10 @@ public enum Location {
         return zip;
     }
 
+    /**
+     * Returns the Full location.
+     * @return String.
+     */
     public String getFullLocation() {
         return String.format("%s, %s %s", getCity(), getCounty(), getZip());
     }

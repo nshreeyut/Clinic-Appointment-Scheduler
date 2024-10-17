@@ -1,12 +1,11 @@
 package main;
 
 import persons.Person;
-import persons.Provider;
 import persons.Doctor;
 import persons.Technician;
 import util.Date;
 
-/** main.Appointment Class
+/** Appointment Class
  * @author Shreeyut
  * @author Andy
  */
@@ -19,7 +18,7 @@ public class Appointment implements Comparable<Appointment> {
     /**
      * Constructor that initializes the given variables.
      * @param date Date of the Appointment
-     * @param timeslot main.Timeslot of the main.Appointment
+     * @param timeslot Timeslot of the main.Appointment
      * @param patient inheritance.Person details, First and Last Name (can be a Patient).
      * @param provider inheritance.Person details of the provider (can be a Doctor or Technician).
      */
@@ -29,6 +28,7 @@ public class Appointment implements Comparable<Appointment> {
         this.patient = patient;
         this.provider = provider;
     }
+
     /**
      * Getter method to obtain the main.Date of the appointment.
      * @return date
@@ -53,6 +53,10 @@ public class Appointment implements Comparable<Appointment> {
         return patient;
     }
 
+    /**
+     * Sets the patients
+     * @param patient passed in patient details.
+     */
     public void setPatient(Person patient) {
         this.patient = patient;
     }
@@ -71,7 +75,6 @@ public class Appointment implements Comparable<Appointment> {
      * @param obj Passed in appointment as object.
      * @return A boolean value after the comparison happens.
      */
-
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
@@ -111,7 +114,6 @@ public class Appointment implements Comparable<Appointment> {
                     doc.getLocation().getCounty(),
                     doc.getSpecialty());
         }
-
         return String.format("%s %s %s %s",
                 date.toString(),
                 timeslot.toString(),

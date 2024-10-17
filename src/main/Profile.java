@@ -17,7 +17,7 @@ public class Profile implements Comparable<Profile> {
      * @param dob clinic.Date of Birth of the patient.
      */
     public Profile(String fname, String lname, Date dob) {
-        this.fname = fname;
+        this.fname = fname;ge
         this.lname = lname;
         this.dob = dob;
     }

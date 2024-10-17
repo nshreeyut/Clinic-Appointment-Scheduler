@@ -1,16 +1,32 @@
 package main;
 
+/**
+ * Timeslot class that gives us timeslot associated with the appointment.
+ * @author Shreeyut
+ * @author Andy
+ */
 public class Timeslot implements Comparable<Timeslot> {
     private int hour;
     private int minute;
 
-    // Constructor
+    /**
+     * Constructor for timeslot.
+     * @param hour hour passed in.
+     * @param minute minute passed in.
+     */
     public Timeslot(int hour, int minute) {
         this.hour = hour;
         this.minute = minute;
     }
 
-    // Factory method to create Timeslot based on slot number with custom mapping
+    /**
+     * Factory method to create a Timeslot instance based on a slot number using custom mapping.
+     * Each slot number corresponds to a specific time of day, with 30-minute intervals.
+     *
+     * @param slotNumber the number of the slot, which represents a specific time
+     * @return a Timeslot object corresponding to the given slot number
+     * @throws IllegalArgumentException if the slot number is outside the valid range (1-12)
+     */
     public static Timeslot fromSlotNumber(int slotNumber) {
         switch (slotNumber) {
             case 1: return new Timeslot(9, 0);    // 9:00 AM
@@ -31,7 +47,12 @@ public class Timeslot implements Comparable<Timeslot> {
         }
     }
 
-    // Getter for the slot number based on custom mapping
+    /**
+     * Retrieves the slot number for this Timeslot based on a custom mapping of time intervals.
+     *
+     * @return the slot number that corresponds to this Timeslot's hour and minute
+     * @throws IllegalArgumentException if the time does not match a valid slot
+     */
     public int getSlotNumber() {
         if (hour == 9 && minute == 0) return 1;
         if (hour == 9 && minute == 30) return 2;
@@ -48,27 +69,28 @@ public class Timeslot implements Comparable<Timeslot> {
         throw new IllegalArgumentException("Time does not match a valid slot.");
     }
 
-    // toString to represent time in 12-hour format with AM/PM
-    @Override
+    /**
+     * Returns a string representation of this Timeslot in a 12-hour format with AM/PM.
+     * @return a formatted string representing the time (e.g., "9:00 AM" or "4:30 PM")
+     */    @Override
     public String toString() {
         int hour12 = (hour == 0 || hour == 12) ? 12 : (hour > 12 ? hour - 12 : hour);
         String period = (hour < 12) ? "AM" : "PM";
-
-        // Explicitly set AM for morning hours (9:00 to 11:30)
         if (hour >= 9 && hour < 12) {
             period = "AM";
         }
-        // Explicitly set PM for afternoon hours (2:00 PM onwards)
         else if (hour <= 8) {
             period = "PM";
         }
-
         return String.format("%d:%02d %s", hour12, minute, period);
     }
 
-
-
-    // equals method to compare Timeslot objects based on hour and minute
+    /**
+     * Compares this Timeslot to another object for equality, based on the hour and minute fields.
+     *
+     * @param obj the object to compare with this Timeslot
+     * @return true if the specified object is a Timeslot with the same hour and minute, false otherwise
+     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
@@ -77,7 +99,13 @@ public class Timeslot implements Comparable<Timeslot> {
         return this.hour == other.hour && this.minute == other.minute;
     }
 
-    // compareTo method to sort Timeslot objects by hour, then minute
+    /**
+     * Compares this Timeslot to another Timeslot for order, sorting by hour first, then by minute.
+     *
+     * @param other the other Timeslot to compare with this Timeslot
+     * @return a negative integer, zero, or a positive integer if this Timeslot is less than, equal to,
+     *         or greater than the specified Timeslot
+     */
     @Override
     public int compareTo(Timeslot other) {
         if (this.hour != other.hour) {

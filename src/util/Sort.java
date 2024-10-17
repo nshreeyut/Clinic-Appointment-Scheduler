@@ -4,7 +4,6 @@ import main.*;
 import persons.*;
 import java.util.Iterator;
 
-
 public class Sort {
 
     public static void appointment(List<Appointment> list, char key) {
@@ -46,49 +45,6 @@ public class Sort {
             n--;  // Reduce the range to check since the last element in each pass is sorted
         } while (swapped);
     }
-
-//    public static void sortTechnicians(List<Technician> technicians) {
-//        boolean swapped;
-//        int n = technicians.size();
-//
-//        // Bubble Sort
-//        do {
-//            swapped = false;
-//            for (int i = 0; i < n - 1; i++) {
-//                Technician current = technicians.get(i);
-//                Technician next = technicians.get(i + 1);
-//
-//                // Primary sorting by City Name
-//                int comparisonResult = current.getLocation().getCity().compareToIgnoreCase(next.getLocation().getCity());
-//
-//                // Secondary sorting by County if City names are the same
-//                if (comparisonResult == 0) {
-//                    comparisonResult = current.getLocation().getCounty().compareToIgnoreCase(next.getLocation().getCounty());
-//
-//                    // Tertiary sorting by Date of Birth if locations are also the same
-//                    if (comparisonResult == 0) {
-//                        comparisonResult = current.getProfile().getDob().compareTo(next.getProfile().getDob());
-//
-//                        // Final sorting by Last Name if Date of Birth is also the same
-//                        if (comparisonResult == 0) {
-//                            comparisonResult = current.getProfile().getLname().compareToIgnoreCase(next.getProfile().getLname());
-//                        }
-//                    }
-//                }
-//
-//                // Swap if the current element is "greater" than the next element
-//                if (comparisonResult > 0) {
-//                    technicians.set(i, next);
-//                    technicians.set(i + 1, current);
-//                    swapped = true;
-//                }
-//            }
-//            n--;  // Reduce the range to check since the last element in each pass is sorted
-//        } while (swapped);
-//    }
-
-
-
     private static void sortByPatient(List<Appointment> appointments) {
         for (int i = 0; i < appointments.size() - 1; i++) {
             for (int j = 0; j < appointments.size() - i - 1; j++) {
@@ -242,8 +198,6 @@ public class Sort {
             }
         }
     }
-
-
     public static List<Patient> getSortedPatients(List<Appointment> appointments) {
         List<Patient> patients = new List<>();
 
