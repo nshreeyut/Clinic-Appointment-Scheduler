@@ -105,9 +105,9 @@ public class Appointment implements Comparable<Appointment> {
                     tech.getProfile().getDob(),
                     tech.getLocation().getFullLocation(),
                     tech.rate());
-        } else{
+        } else {
             Doctor doc = (Doctor) provider;
-            providerDetails = String.format("[%s %s %s, %s] [%s, #%s]",
+            providerDetails = String.format("[%s %s %s, %s][%s, #%s]",
                     doc.getProfile().getFname(),
                     doc.getProfile().getLname(),
                     doc.getProfile().getDob(),

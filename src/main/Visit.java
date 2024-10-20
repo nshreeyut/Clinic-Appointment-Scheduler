@@ -18,20 +18,19 @@ public class Visit {
     }
 
     /**
-     * Returns an appointment associated with the clinic.Visit.
-     * @return Appointment.
-     */
-    public Appointment getAppointment() {
-        return appointment;
-    }
-
-    /**
      * Return the next visit in the Linked list.
      * @return The next visit.
      */
 
     public Visit getNext() {
         return next;
+    }
+    /**
+     * Sets the next visit in the linked list.
+     * @param next The visit to link as the next in the list.
+     */
+    public void setNext(Visit next) {
+        this.next = next;
     }
 
     /**

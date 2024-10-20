@@ -5,7 +5,7 @@ import util.Location;
 
 /**
  * Technician subclass of Provider.
- * @auhtor Shreyeut
+ * @auhtor Shreeyut
  * @author Andy
  */
 public class Technician extends Provider {
@@ -30,6 +30,7 @@ public class Technician extends Provider {
     public int rate() {
         return ratePerVisit; // Return the technician's rate per visit
     }
+
 
     /**
      * Returns a string representation

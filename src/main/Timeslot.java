@@ -108,15 +108,12 @@ public class Timeslot implements Comparable<Timeslot> {
      */
     @Override
     public int compareTo(Timeslot other) {
-        // Convert the hours to a 24-hour format for comparison
         int thisHour24 = (this.hour < 9) ? this.hour + 12 : this.hour;  // Convert PM to 24-hour format
         int otherHour24 = (other.hour < 9) ? other.hour + 12 : other.hour;  // Convert PM to 24-hour format
 
-        // Compare by 24-hour format
         if (thisHour24 != otherHour24) {
             return Integer.compare(thisHour24, otherHour24);
         }
-        // Compare by minutes if the hours are the same
         return Integer.compare(this.minute, other.minute);
     }
 
