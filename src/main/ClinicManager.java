@@ -366,15 +366,20 @@ public class ClinicManager {
             System.out.println("Schedule calendar is empty.");
             return; }
 
-        System.out.println("\n** Billing statement ordered by patient. **");
+        System.out.println("\n** Billing statement ordered by patient.**");
 
         int appointmentCount = appointments.size();
         Patient[] uniquePatients = new Patient[appointmentCount];
         int[] totalCharges = new int[appointmentCount];
         int patientCount = accumulatePatientCharges(appointments, uniquePatients, totalCharges);
-
         Sort.sortPatientsByLastNameAndDOB(uniquePatients, totalCharges, patientCount);
-        displaySortedBillingStatements(uniquePatients, totalCharges, patientCount);
+
+        for (int i = 0; i < patientCount; i++) {
+            Patient patient = uniquePatients[i];
+            int totalDue = totalCharges[i];
+            System.out.printf("(%d) %s [due: $%,.2f]%n", i + 1, patient.getProfile().toString(), (double) totalDue);
+        }
+
         System.out.println("** end of list **");
         clearAppointmentCalendar();
     }
@@ -558,21 +563,6 @@ public class ClinicManager {
         return patientCount;
     }
 
-    /**
-     * Helper method to display the sorted billing statements.
-     *
-     * @param uniquePatients Array of sorted patients.
-     * @param totalCharges Array of total charges corresponding to each patient.
-     * @param patientCount The total number of unique patients.
-     */
-    private void displaySortedBillingStatements(Patient[] uniquePatients, int[] totalCharges, int patientCount) {
-        // Output the sorted patients with their total due
-        for (int i = 0; i < patientCount; i++) {
-            Patient patient = uniquePatients[i];
-            int totalDue = totalCharges[i];
-            System.out.printf("(%d) %s [due: $%.2f]%n", i + 1, patient.getProfile().toString(), (double) totalDue);
-        }
-    }
 
     /**
      * Loads providers from a text file and adds them to the provider list.

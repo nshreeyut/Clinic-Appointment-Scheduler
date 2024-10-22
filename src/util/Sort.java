@@ -61,7 +61,7 @@ public class Sort {
     }
 
     /**
-     * Sorts an array of patients by last name and date of birth using the bubble sort algorithm.
+     * Sorts an array of patients by last name, first name, and date of birth using the bubble sort algorithm.
      *
      * @param patientsArray        the array of patients to sort
      * @param patientTotalCharges  the array of total charges corresponding to each patient
@@ -74,9 +74,11 @@ public class Sort {
                 Patient patient2 = patientsArray[j + 1];
                 int comparisonResult = patient1.getProfile().getLname().compareToIgnoreCase(patient2.getProfile().getLname());
                 if (comparisonResult == 0) {
-                    comparisonResult = patient1.getProfile().getDob().compareTo(patient2.getProfile().getDob()); }
+                    comparisonResult = patient1.getProfile().getFname().compareToIgnoreCase(patient2.getProfile().getFname());
+                }
                 if (comparisonResult == 0) {
-                    comparisonResult = patient1.getProfile().getFname().compareToIgnoreCase(patient2.getProfile().getFname()); }
+                    comparisonResult = patient1.getProfile().getDob().compareTo(patient2.getProfile().getDob());
+                }
                 if (comparisonResult > 0) {
                     Patient tempPatient = patientsArray[j];
                     patientsArray[j] = patientsArray[j + 1];

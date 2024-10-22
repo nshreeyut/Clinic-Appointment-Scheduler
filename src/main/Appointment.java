@@ -96,7 +96,6 @@ public class Appointment implements Comparable<Appointment> {
     @Override
     public String toString() {
         String providerDetails;
-
         if (provider instanceof Technician) {
             Technician tech = (Technician) provider;
             providerDetails = String.format("[%s %s %s, %s][rate: $%d.00]",
