@@ -157,12 +157,10 @@ public class Sort {
             for (int j = 0; j < appointments.size() - i - 1; j++) {
                 Provider provider1 = (Provider) appointments.get(j).getProvider();
                 Provider provider2 = (Provider) appointments.get(j + 1).getProvider();
-
                 String county1 = provider1.getLocation().getCounty();
                 String county2 = provider2.getLocation().getCounty();
 
                 int comparisonResult = county1.compareToIgnoreCase(county2);
-
                 if (comparisonResult == 0) {
                     comparisonResult = appointments.get(j).getDate().compareTo(appointments.get(j + 1).getDate());
 
@@ -170,7 +168,6 @@ public class Sort {
                         comparisonResult = appointments.get(j).getTimeslot().compareTo(appointments.get(j + 1).getTimeslot());
                     }
                 }
-
                 if (comparisonResult > 0) {
                     Appointment temp = appointments.get(j);
                     appointments.set(j, appointments.get(j + 1));
